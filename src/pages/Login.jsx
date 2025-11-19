@@ -7,12 +7,45 @@ const Login = ({ onLogin }) => {
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
 
+  // Validate email format if input looks like an email
+  const isValidEmail = (email) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    return emailRegex.test(email)
+  }
+
+  // Validate username (alphanumeric, underscore, dot, hyphen) or email
+  const isValidUsernameOrEmail = (input) => {
+    // If it contains @, validate as email
+    if (input.includes('@')) {
+      return isValidEmail(input)
+    }
+    // Otherwise, validate as username (alphanumeric, underscore, dot, hyphen, 3+ chars)
+    const usernameRegex = /^[a-zA-Z0-9._-]{3,}$/
+    return usernameRegex.test(input)
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
     
-    if (!username || !password) {
-      setError('Please enter both username and password')
+    // Trim whitespace
+    const trimmedUsername = username.trim()
+    const trimmedPassword = password.trim()
+    
+    if (!trimmedUsername || !trimmedPassword) {
+      setError('Please enter both username/email and password')
+      return
+    }
+
+    // Validate username/email format
+    if (!isValidUsernameOrEmail(trimmedUsername)) {
+      setError('Please enter a valid username or email address')
+      return
+    }
+
+    // Validate password (minimum length)
+    if (trimmedPassword.length < 3) {
+      setError('Password must be at least 3 characters long')
       return
     }
 
@@ -20,7 +53,7 @@ const Login = ({ onLogin }) => {
     
     // Simulate API call
     setTimeout(() => {
-      // For demo purposes, accept any credentials
+      // For demo purposes, accept any valid credentials
       // In production, this would call your authentication API
       setIsLoading(false)
       onLogin()
@@ -52,14 +85,14 @@ const Login = ({ onLogin }) => {
 
         <form onSubmit={handleSubmit} className="login-form">
           <div className="form-group">
-            <label htmlFor="username">Username</label>
+            <label htmlFor="username">Email/Username</label>
             <div className="input-wrapper">
               <input
                 type="text"
                 id="username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="Enter your username"
+                placeholder="Enter your username/email"
                 className="login-input"
                 autoComplete="username"
               />
